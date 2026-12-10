@@ -2,3 +2,7 @@ node_modules
 .next
 .env*
 !.env.example
+
+# Generated Next.js and TypeScript files
+next-env.d.ts
+*.tsbuildinfo
