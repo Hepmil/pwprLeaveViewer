@@ -14,10 +14,10 @@ export async function POST(req: Request) {
     const allowed = await client.rpc('is_sm');
     if (allowed.error || allowed.data !== true) return Response.json({error:'Forbidden'}, {status:403});
     const {name,email,password} = await req.json();
-    if(typeof name !== 'string' || !name.trim() || name.length>100 || typeof email !== 'string' || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' || password.length<12 || password.length>72) return Response.json({error:'Invalid fields'}, {status:400});
+    if(typeof name !== 'string' || !name.trim() || name.length>100 || typeof email !== 'string' || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' || password.length===0) return Response.json({error:'Invalid fields'}, {status:400});
     const admin = createClient(url,secret,{auth});
     const r = await admin.auth.admin.createUser({email:email.trim(),password,email_confirm:false});
-    if(r.error || !r.data.user) return Response.json({error:'Account creation failed'}, {status:400});
+    if(r.error || !r.data.user) return Response.json({error:r.error?.message||'Account creation failed'}, {status:400});
     const p = await client.from('staff').insert({id:r.data.user.id,name:name.trim(),role:'employee',active:true});
     if(p.error){const cleanup=await admin.auth.admin.deleteUser(r.data.user.id);return Response.json({error:cleanup.error?'Profile creation failed; administrator must review orphan account':'Profile creation failed'}, {status:400});}
     return Response.json({ok:true});
